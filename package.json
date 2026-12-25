@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "bun scripts/build.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "test:prototype": "node --test tests/prototype.test.mjs"

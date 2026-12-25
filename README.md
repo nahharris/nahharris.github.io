@@ -13,6 +13,49 @@ bun run dev --host 127.0.0.1 --port 4321
 
 Build with `bun run build`; preview the static output with `bun run preview --host 127.0.0.1 --port 4321`.
 
+## Play Wyram
+
+The Pages workflow runs `bun run build` before uploading `dist`. With
+`"release": null` in `wyram.json`, the build skips the download and omits
+both the home page link and the game. Keep this setting until the first
+web release is available. Use a static build and preview to test the game.
+The Astro dev server only serves the blog.
+
+To enable or update the game, replace `null` with an object containing these
+three strings from a published [Wyram release](https://github.com/nahharris/wyram/releases).
+
+- `tag` is the exact GitHub release tag.
+- `revision` is the full 40-character lowercase Git commit ID.
+- `sha256` is the verified 64-character lowercase SHA-256 digest of the compressed
+  `wyram-web-<revision>.tar.gz` asset.
+
+The build verifies the digest before unpacking. The archive must contain
+`index.html` and `REVISION` at its root. The latter must contain the pinned
+revision followed by a single LF. Keep workers and assets relative to the
+game so they resolve under `/wyram/`. A failed download or verification stops
+the build before Pages can upload it.
+
+For an offline check, install the locked dependencies first and set
+`WYRAM_ARCHIVE` to a local copy of the pinned archive outside this repository.
+The same pin and checks apply. In PowerShell, set `$archive` to its path and run
+the following commands.
+
+```powershell
+$env:WYRAM_ARCHIVE = (Resolve-Path -LiteralPath $archive).Path
+try { bun run build } finally { Remove-Item Env:WYRAM_ARCHIVE }
+if ($LASTEXITCODE) { throw "Build failed" }
+node --test tests/wyram.test.mjs
+bun run preview --host 127.0.0.1 --port 4321
+```
+
+Open the home page and an article with the browser network panel open.
+Check that neither requests game files. Follow **Play Wyram** from the home
+page, then reload `/wyram/` and check that workers and Wasm load there.
+
+Commit only the pin change for an update. To roll back, restore the previous
+`wyram.json` and rebuild. To remove the link and game, set `release` back to
+`null` and rebuild.
+
 ## Content
 
 The site has five page types: Home, Feed, Series, Post, and Me. Series are project or topic entrypoints and may contain zero posts. An entry with no posts is presented as a project; once it has posts, it is presented as a series. Every post belongs to one series.
