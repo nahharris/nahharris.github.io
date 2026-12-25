@@ -4,6 +4,7 @@ import {
   LuArrowRight,
   LuArrowUpRight,
   LuCircle,
+  LuGamepad2,
   LuGlobe,
   LuInfinity,
   LuSparkles,
@@ -115,6 +116,14 @@ const featured = ["patch-hub", "actor-model"].map((id) =>
           <LuArrowUpRight size="1em" className="ui-icon" aria-hidden="true" focusable="false" />
         </span>
       </a>
+      {import.meta.env.PROD && process.env.WYRAM_ENABLED === "1" && (
+        <a href="/wyram/" data-astro-prefetch="false">
+          Play Wyram{" "}
+          <span aria-hidden="true">
+            <LuGamepad2 size="1em" className="ui-icon" aria-hidden="true" focusable="false" />
+          </span>
+        </a>
+      )}
     </div>
     <section class="home-series">
       <div class="section-title">
